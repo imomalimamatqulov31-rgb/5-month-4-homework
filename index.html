@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Todo App</title>
+
+  <style>
+    :root{
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+
+      --green-900:#1f3d2d;
+      --green-800:#27543b;
+      --green-600:#2f6f4b;
+
+      --tab:#cfd8c9;
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+      --radius: 14px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: var(--bg);
+    }
+
+  
+    .hero{
+      position: relative;
+      height: 180px;            
+      padding-bottom: 26px;     
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,.35)),
+        url("https://images.unsplash.com/photo-1523475496153-3d6cc450b3f1?auto=format&fit=crop&w=1600&q=60");
+      background-size: cover;
+      background-position: center;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .hero__title{
+      margin:0;
+      color:#fff;
+      font-size: 56px;
+      letter-spacing:.5px;
+      font-weight: 800;
+      text-shadow: 0 6px 20px rgba(0,0,0,.35);
+    }
+
+    .container{
+      max-width: 980px;
+      margin: 24px auto 60px;  /* ✅ -30 o‘rniga +24 (eng muhim fix) */
+      padding: 0 16px;
+    }
+
+    /* AUTH CARD */
+    .authCard{
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .authHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .authHead h2{ margin:0; font-size: 22px; }
+    .linkBtn{
+      border:none;
+      background: transparent;
+      color: var(--green-800);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .linkBtn:hover{ background:#eef3ee; }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      margin: 10px 0;
+    }
+    .field label{
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .field input{
+      padding: 12px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline:none;
+      font-size: 14px;
+      background:#fff;
+    }
+    .field input:focus{
+      border-color: #b7c7b7;
+      box-shadow: 0 0 0 3px rgba(47,111,75,.12);
+    }
+
+    .btn{
+      border: none;
+      cursor:pointer;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      user-select:none;
+    }
+    .btn--primary{
+      background: var(--green-600);
+      color: #fff;
+    }
+    .btn--primary:hover{ filter: brightness(.95); }
+
+    .btn--ghost{
+      background: #eef3ee;
+      color: var(--green-900);
+    }
+    .btn--ghost:hover{ filter: brightness(.97); }
+
+    .error{
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      display:none;
+    }
+    .muted{
+      color: var(--muted);
+      font-size: 13px;
+      margin: 6px 0 0;
+    }
+
+    /* APP */
+    .app{ display:none; }
+
+    .tabs{
+      display:flex;
+      gap:0;
+      max-width: 520px;
+      margin: 26px auto 18px;   /* ✅ biroz pastroqqa */
+      border-radius: 12px;
+      overflow:hidden;
+      border: 1px solid var(--border);
+      background: var(--tab);
+      box-shadow: var(--shadow);
+    }
+    .tab{
+      flex:1;
+      padding: 12px 10px;
+      font-weight: 800;
+      border:none;
+      cursor:pointer;
+      background: transparent;
+      color: #1f2937;
+    }
+    .tab--active{
+      background: var(--green-800);
+      color: #fff;
+    }
+
+    .panel{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .panel__head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .panel__title{
+      margin:0;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .topRight{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    /* Add form (hidden by default) */
+    .addBox{
+      display:none;
+      border: 1px dashed #cdd7cd;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: #fbfdfb;
+    }
+    .addGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .addGrid textarea{
+      grid-column: 1 / -1;
+      resize: vertical;
+      min-height: 70px;
+    }
+    .addGrid input, .addGrid textarea{
+      padding: 12px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline:none;
+      font-size: 14px;
+      background:#fff;
+    }
+
+    .list{ display:flex; flex-direction:column; gap:10px; }
+
+    .item{
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      display:grid;
+      grid-template-columns: 30px 1fr 210px 90px;
+      gap: 12px;
+      align-items:center;
+      background:#fff;
+    }
+
+    .check{ width:18px; height:18px; }
+
+    .title{
+      font-weight: 900;
+      margin:0;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+    .desc{
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .meta{
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:10px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      white-space:nowrap;
+    }
+    .meta .clock{
+      width:18px; height:18px;
+      border:2px solid #cfd6cf;
+      border-radius:50%;
+      position:relative;
+      display:inline-block;
+    }
+    .meta .clock::after{
+      content:"";
+      position:absolute;
+      width:2px; height:6px;
+      background:#cfd6cf;
+      left:50%; top:4px;
+      transform: translateX(-50%);
+      border-radius:2px;
+    }
+
+    .actions{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:10px;
+    }
+
+    .iconBtn{
+      width:34px; height:34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background:#fff;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .iconBtn:hover{ background:#f7faf7; }
+
+    .pill{
+      width: 16px; height: 28px;
+      border-radius: 12px;
+      background: #facc15; /* yellow default */
+      cursor: pointer;
+    }
+    .pill--red{ background:#ef4444; }
+    .pill--yellow{ background:#facc15; }
+    .pill--green{ background:#22c55e; }
+
+    .divider{
+      height:1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .collapseHead{
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      gap:10px;
+      cursor:pointer;
+      user-select:none;
+      font-weight: 900;
+      font-size: 18px;
+    }
+    .caret{ font-size: 14px; color: var(--muted); }
+
+    .logout{ margin-left:auto; }
+
+    @media (max-width: 860px){
+      .item{
+        grid-template-columns: 30px 1fr;
+        grid-template-rows: auto auto;
+      }
+      .meta{ grid-column: 1 / -1; }
+      .actions{ grid-column: 1 / -1; justify-content:flex-start; }
+      .addGrid{ grid-template-columns: 1fr; }
+      .hero__title{ font-size: 42px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hero">
+    <h1 class="hero__title">Todo App</h1>
+  </header>
+
+  <main class="container">
+
+  
+    <section class="authCard" id="authCard">
+      <div class="authHead">
+        <h2 id="authTitle">Kirish</h2>
+        <button class="linkBtn" id="switchAuthBtn">Ro‘yxatdan o‘tish</button>
+      </div>
+
+      <p class="muted" id="apiInfo"></p>
+      <div class="error" id="errorBox"></div>
+
+   
+      <form id="loginForm">
+        <div class="field">
+          <label>Email</label>
+          <input id="loginEmail" type="email" placeholder="email@example.com" required />
+        </div>
+        <div class="field">
+          <label>Parol</label>
+          <input id="loginPassword" type="password" placeholder="******" required />
+        </div>
+        <button class="btn btn--primary" type="submit">Login</button>
+      </form>
+
+      <!-- REGISTER -->
+      <form id="registerForm" style="display:none;">
+        <div class="field">
+          <label>Ism (ixtiyoriy)</label>
+          <input id="regName" type="text" placeholder="Ismingiz..." />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input id="regEmail" type="email" placeholder="email@example.com" required />
+        </div>
+        <div class="field">
+          <label>Parol</label>
+          <input id="regPassword" type="password" placeholder="******" required />
+        </div>
+        <button class="btn btn--primary" type="submit">Register</button>
+      </form>
+    </section>
+
+    <!-- APP -->
+    <section class="app" id="app">
+      <div class="tabs" aria-label="Todo filters">
+        <button class="tab tab--active" data-filter="today">Today</button>
+        <button class="tab" data-filter="pending">Pending</button>
+        <button class="tab" data-filter="overdue">Overdue</button>
+      </div>
+
+      <section class="panel">
+        <div class="panel__head">
+          <h2 class="panel__title">Tasks</h2>
+
+          <div class="topRight">
+            <button class="btn btn--primary" id="addBtn">+ Add Task</button>
+            <button class="btn btn--ghost logout" id="logoutBtn">Logout</button>
+          </div>
+        </div>
+
+        <div class="addBox" id="addBox">
+          <div class="addGrid">
+            <input id="title" placeholder="Title..." />
+            <input id="dueDate" type="date" />
+            <textarea id="description" placeholder="Description..."></textarea>
+            <button class="btn btn--primary" id="saveTodoBtn">Save</button>
+            <button class="btn btn--ghost" id="cancelAddBtn" type="button">Cancel</button>
+          </div>
+          <p class="muted">Eslatma: Today/Pending/Overdue filtrlash uchun `dueDate` kerak.</p>
+        </div>
+
+        <div class="list" id="list"></div>
+
+        <div class="divider"></div>
+
+        <div class="collapseHead" id="completedToggle">
+          <span>Completed</span>
+          <span class="caret" id="completedCaret">▲</span>
+        </div>
+        <div class="list" id="completedList"></div>
+      </section>
+    </section>
+
+  </main>
+
+  <script>
+    // =====================
+    // CONFIG
+    // =====================
+    const BASES = ["http://localhost:4000", "http://localhost:3000"];
+    let API_BASE = BASES[0];
+
+    const TODOS = {
+      list:   () => `${API_BASE}/todos`,
+      one:    (id) => `${API_BASE}/todos/${id}`,
+    };
+
+    const AUTH = {
+      register: () => `${API_BASE}/auth/register`,
+      login:    () => `${API_BASE}/auth/login`,
+    };
+
+    function extractToken(data){
+      return data?.accessToken || data?.token;
+    }
+
+    // =====================
+    // ELEMENTS
+    // =====================
+    const apiInfo = document.getElementById("apiInfo");
+    const errorBox = document.getElementById("errorBox");
+
+    const authCard = document.getElementById("authCard");
+    const app = document.getElementById("app");
+
+    const authTitle = document.getElementById("authTitle");
+    const switchAuthBtn = document.getElementById("switchAuthBtn");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+
+    const addBtn = document.getElementById("addBtn");
+    const addBox = document.getElementById("addBox");
+    const cancelAddBtn = document.getElementById("cancelAddBtn");
+    const saveTodoBtn = document.getElementById("saveTodoBtn");
+
+    const listEl = document.getElementById("list");
+    const completedListEl = document.getElementById("completedList");
+    const completedToggle = document.getElementById("completedToggle");
+    const completedCaret = document.getElementById("completedCaret");
+
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+
+    // =====================
+    // HELPERS
+    // =====================
+    function showError(msg) {
+      if (!msg) {
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+        return;
+      }
+      errorBox.style.display = "block";
+      errorBox.textContent = msg;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function getToken(){ return localStorage.getItem("token"); }
+    function setToken(token){ localStorage.setItem("token", token); }
+    function clearToken(){ localStorage.removeItem("token"); }
+
+    async function safeJson(res) {
+      try { return await res.json(); }
+      catch { return null; }
+    }
+
+    async function request(url, options = {}) {
+      const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+
+      const token = getToken();
+      if (token) {
+        headers.Authorization = `Bearer ${token}`; // ✅
+        headers.accesstoken = token;               // ✅ (ba'zi backendlar shuni kutadi)
+      }
+
+      const res = await fetch(url, { ...options, headers });
+      const data = await safeJson(res);
+
+      if (!res.ok) {
+        throw new Error(data?.message || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function pickWorkingBase() {
+      for (const base of BASES) {
+        try {
+          const r = await fetch(`${base}/todos`, { method: "GET" });
+          if (r.ok || [200,401,403,404].includes(r.status)) {
+            API_BASE = base;
+            apiInfo.textContent = `API: ${API_BASE}`;
+            return;
+          }
+        } catch (e) {}
+      }
+      apiInfo.textContent = `API: ${API_BASE}`;
+      showError("Backend topilmadi. Server ishlayaptimi? (4000 yoki 3000 port)");
+    }
+
+    // =====================
+    // AUTH UI
+    // =====================
+    let authMode = "login"; // login | register
+    function setAuthMode(mode){
+      authMode = mode;
+      if (mode === "login") {
+        authTitle.textContent = "Kirish";
+        switchAuthBtn.textContent = "Ro‘yxatdan o‘tish";
+        loginForm.style.display = "block";
+        registerForm.style.display = "none";
+      } else {
+        authTitle.textContent = "Ro‘yxatdan o‘tish";
+        switchAuthBtn.textContent = "Login";
+        loginForm.style.display = "none";
+        registerForm.style.display = "block";
+      }
+      showError("");
+    }
+
+    function showApp(){
+      authCard.style.display = "none";
+      app.style.display = "block";
+      showError("");
+    }
+    function showAuth(){
+      authCard.style.display = "block";
+      app.style.display = "none";
+      showError("");
+      setAuthMode("login");
+    }
+
+    // =====================
+    // TODOS
+    // =====================
+    let allTodos = [];
+    let activeFilter = "today";
+    let showCompleted = true;
+
+    function parseDueDate(todo){
+      const d = todo.dueDate || todo.deadline || todo.date || todo.createdAt;
+      if (!d) return null;
+      const dt = new Date(d);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function isToday(dt){
+      const now = new Date();
+      return dt.getFullYear() === now.getFullYear()
+        && dt.getMonth() === now.getMonth()
+        && dt.getDate() === now.getDate();
+    }
+
+    function isOverdue(dt){
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return dt < startToday;
+      
+    }
+
+    function formatPrettyDate(dt){
+      if (!dt) return "No date";
+      return dt.toDateString();
+    }
+
+    function statusPill(todo){
+      const dt = parseDueDate(todo);
+      if (!dt) return "pill--yellow";
+      if (isOverdue(dt)) return "pill--red";
+      if (isToday(dt)) return "pill--green";
+      return "pill--yellow";
+    }
+
+    function filterTodosForTop(list){
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      return list.filter(t => {
+        if (t.completed) return false;
+        const dt = parseDueDate(t);
+
+        if (activeFilter === "today") return dt ? isToday(dt) : true;
+        if (activeFilter === "pending") return dt ? (dt >= startToday) : true;
+        if (activeFilter === "overdue") return dt ? isOverdue(dt) : false;
+        return true;
+      });
+    }
+
+    function render(){
+      const topTodos = filterTodosForTop(allTodos);
+      listEl.innerHTML = "";
+
+      if (!topTodos.length){
+        listEl.innerHTML = `<p class="muted">Hozircha todo yo‘q.</p>`;
+      } else {
+        topTodos.slice().reverse().forEach(todo => listEl.appendChild(renderItem(todo)));
+      }
+
+      completedListEl.style.display = showCompleted ? "flex" : "none";
+      completedCaret.textContent = showCompleted ? "▲" : "▼";
+
+      completedListEl.innerHTML = "";
+      const completed = allTodos.filter(t => t.completed);
+      if (showCompleted) {
+        if (!completed.length) {
+          completedListEl.innerHTML = `<p class="muted">Completed todo yo‘q.</p>`;
+        } else {
+          completed.slice().reverse().forEach(todo => completedListEl.appendChild(renderItem(todo, true)));
+        }
+      }
+    }
+
+    function renderItem(todo){
+      const div = document.createElement("div");
+      div.className = "item";
+
+      const dt = parseDueDate(todo);
+      const prettyDate = formatPrettyDate(dt);
+      const pillClass = statusPill(todo);
+
+      div.innerHTML = `
+        <input class="check" type="checkbox" ${todo.completed ? "checked" : ""} />
+        <div>
+          <p class="title">${escapeHtml(todo.title || "")}</p>
+          <p class="desc">${escapeHtml(todo.description || "")}</p>
+        </div>
+
+        <div class="meta">
+          <span class="clock"></span>
+          <span>${escapeHtml(prettyDate)}</span>
+        </div>
+
+        <div class="actions">
+          <button class="iconBtn" title="Edit">✏️</button>
+          <span class="pill ${pillClass}" title="Delete"></span>
+        </div>
+      `;
+
+      // ✅ checkbox toggle complete
+      const checkbox = div.querySelector(".check");
+      checkbox.addEventListener("change", async () => {
+        try{
+          await updateTodo(todo._id, { completed: checkbox.checked });
+          await fetchTodos();
+        }catch(e){
+          showError(e.message);
+          checkbox.checked = !checkbox.checked;
+        }
+      });
+
+      // ✅ edit button
+      const editBtn = div.querySelector(".iconBtn");
+      editBtn.addEventListener("click", async () => {
+        const newTitle = prompt("Yangi title:", todo.title || "");
+        if (newTitle === null) return;
+
+        const newDesc = prompt("Yangi description:", todo.description || "");
+        if (newDesc === null) return;
+
+        const newDue = prompt("DueDate (YYYY-MM-DD) ixtiyoriy:", (todo.dueDate || "").slice?.(0,10) || "");
+        const payload = { title: newTitle.trim(), description: newDesc.trim() };
+        if (newDue) payload.dueDate = newDue;
+
+        try{
+          await updateTodo(todo._id, payload);
+          await fetchTodos();
+        }catch(e){
+          showError(e.message);
+        }
+      });
+
+      // ✅ pill click -> delete
+      const pill = div.querySelector(".pill");
+      pill.addEventListener("click", async () => {
+        const ok = confirm("O‘chirasizmi?");
+        if (!ok) return;
+        try{
+          await deleteTodo(todo._id);
+          await fetchTodos();
+        }catch(e){
+          showError(e.message);
+        }
+      });
+
+      return div;
+    }
+
+    async function fetchTodos(){
+      showError("");
+      try{
+        const data = await request(TODOS.list(), { method:"GET" });
+        allTodos = Array.isArray(data) ? data : (data?.data || []);
+        render();
+      }catch(e){
+        if (String(e.message).includes("401") || String(e.message).includes("403")) {
+          clearToken();
+          showAuth();
+        } else {
+          showError(e.message);
+        }
+      }
+    }
+
+    async function createTodo(payload){
+      return request(TODOS.list(), {
+        method:"POST",
+        body: JSON.stringify(payload)
+      });
+    }
+
+    // ✅ ENG MUHIM FIX: PATCH emas, PUT
+    async function updateTodo(id, payload){
+      return request(TODOS.one(id), {
+        method:"PUT",
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function deleteTodo(id){
+      return request(TODOS.one(id), { method:"DELETE" });
+    }
+
+    // =====================
+    // EVENTS
+    // =====================
+    switchAuthBtn.addEventListener("click", () => {
+      setAuthMode(authMode === "login" ? "register" : "login");
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showError("");
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      try{
+        const data = await request(AUTH.login(), {
+          method:"POST",
+          body: JSON.stringify({ email, password })
+        });
+        const token = extractToken(data);
+        if (!token) throw new Error("Token qaytmadi. Login response ni tekshiring.");
+        setToken(token);
+        showApp();
+        await fetchTodos();
+      }catch(err){
+        showError(err.message);
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showError("");
+
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+
+      try{
+        await request(AUTH.register(), {
+          method:"POST",
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await request(AUTH.login(), {
+          method:"POST",
+          body: JSON.stringify({ email, password })
+        });
+        const token = extractToken(data);
+        if (!token) throw new Error("Token qaytmadi. Login response ni tekshiring.");
+        setToken(token);
+
+        showApp();
+        await fetchTodos();
+      }catch(err){
+        showError(err.message);
+      }
+    });
+
+    addBtn.addEventListener("click", () => {
+      addBox.style.display = (addBox.style.display === "block") ? "none" : "block";
+    });
+
+    cancelAddBtn.addEventListener("click", () => {
+      addBox.style.display = "none";
+    });
+
+    saveTodoBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      showError("");
+
+      const title = document.getElementById("title").value.trim();
+      const description = document.getElementById("description").value.trim();
+      const dueDate = document.getElementById("dueDate").value;
+
+      if (!title || !description){
+        showError("Title va description to'ldiring!");
+        return;
+      }
+
+      const payload = { title, description };
+      if (dueDate) payload.dueDate = dueDate;
+
+      try{
+        await createTodo(payload);
+        document.getElementById("title").value = "";
+        document.getElementById("description").value = "";
+        document.getElementById("dueDate").value = "";
+        addBox.style.display = "none";
+        await fetchTodos();
+      }catch(err){
+        showError(err.message);
+      }
+    });
+
+    completedToggle.addEventListener("click", () => {
+      showCompleted = !showCompleted;
+      render();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      clearToken();
+      showAuth();
+    });
+
+    tabs.forEach(t => {
+      t.addEventListener("click", () => {
+        tabs.forEach(x => x.classList.remove("tab--active"));
+        t.classList.add("tab--active");
+        activeFilter = t.dataset.filter;
+        render();
+      });
+    });
+
+    // =====================
+    // INIT
+    // =====================
+    (async () => {
+      await pickWorkingBase();
+      if (getToken()){
+        showApp();
+        await fetchTodos();
+      } else {
+        showAuth();
+      }
+    })();
+  </script>
+</body>
+</html>    
+
+
+
